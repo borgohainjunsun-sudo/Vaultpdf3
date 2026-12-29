@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultPDF — Your PDFs, Finally Tactile.</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS: MATTE "PAPER & INK" EDITORIAL STATIONERY
+       ============================================================ */
+    :root {
+      --bg: #F9F8F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F2EFE9;
+      --ink: #141413;
+      --ink-muted: #64615A;
+      --border: #E4E2DC;
+      --shadow-ink: #141413;
+
+      /* Earthy Subject Accents */
+      --sage: #5F7A61;
+      --steel: #5C7285;
+      --ochre: #C99A4E;
+      --plum: #7E6580;
+      --brick: #B85D53;
+
+      /* Matte Pastel Highlighters & Washi */
+      --hl-matcha: #C8E6C9;
+      --hl-peach: #FFCCBC;
+      --hl-butter: #FFF9C4;
+      --hl-lavender: #E1BEE7;
+      --hl-blush: #F8BBD0;
+      --hl-sky: #CDE7F5;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141413;
+      --surface: #1E1E1C;
+      --surface-alt: #272724;
+      --ink: #ECE9E2;
+      --ink-muted: #A3A096;
+      --border: #30302C;
+      --shadow-ink: #000000;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle SVG Paper-Grain Texture Overlay */
+    .paper-grain::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Surface & Ink Utilities */
+    .bg-paper { background-color: var(--bg); }
+    .bg-card { background-color: var(--surface); }
+    .bg-card-alt { background-color: var(--surface-alt); }
+    .text-ink { color: var(--ink); }
+    .text-ink-muted { color: var(--ink-muted); }
+    .border-hairline { border: 1px solid var(--border); }
+
+    /* Solid Offset Ink Shadows */
+    .ink-shadow {
+      border: 1px solid var(--border);
+      box-shadow: 3px 3px 0px var(--shadow-ink);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.2s ease;
+    }
+    .ink-shadow-sm {
+      border: 1px solid var(--border);
+      box-shadow: 2px 2px 0px var(--shadow-ink);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+
+    /* Tactile Spring Press-Scale */
+    .tactile:active {
+      transform: scale(0.96) translate(1px, 1px) !important;
+      box-shadow: 1px 1px 0px var(--shadow-ink) !important;
+    }
+    .tactile-btn {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease;
+    }
+    .tactile-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--shadow-ink);
+    }
+    .tactile-btn:active {
+      transform: scale(0.96) translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow-ink);
+    }
+
+    /* Jagged Washi Tape Strip */
+    .washi-tape {
+      position: relative;
+      clip-path: polygon(
+        0% 6%, 4% 0%, 8% 7%, 12% 0%, 16% 6%, 20% 0%, 24% 6%, 28% 0%, 32% 6%, 36% 0%, 40% 6%, 44% 0%, 48% 6%, 52% 0%, 56% 6%, 60% 0%, 64% 6%, 68% 0%, 72% 6%, 76% 0%, 80% 6%, 84% 0%, 88% 6%, 92% 0%, 96% 6%, 100% 0%,
+        98% 20%, 100% 45%, 97% 72%, 100% 100%,
+        96% 94%, 92% 100%, 88% 93%, 84% 100%, 80% 94%, 76% 100%, 72% 94%, 68% 100%, 64% 94%, 60% 100%, 56% 94%, 52% 100%, 48% 94%, 44% 100%, 40% 94%, 36% 100%, 32% 94%, 28% 100%, 24% 94%, 20% 100%, 16% 94%, 12% 100%, 8% 93%, 4% 100%, 0% 94%,
+        2% 70%, 0% 45%, 3% 20%
+      );
+      opacity: 0.94;
+    }
+
+    /* Notched Ticket Cutouts */
+    .notched-ticket { position: relative; }
+    .notched-ticket::before,
+    .notched-ticket::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+    }
+    .notched-ticket::before { left: -10px; }
+    .notched-ticket::after { right: -10px; }
+
+    /* ============================================================
+       3D PHONE MOCKUP STAGE
+       ============================================================ */
+    .phone-stage { perspective: 1200px; }
+    .phone-tilt-wrap {
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+    }
+    .phone-bezel {
+      width: 316px;
+      height: 644px;
+      border-radius: 40px;
+      padding: 10px;
+      background: linear-gradient(145deg, #2B2B28 0%, #151513 55%, #232320 100%);
+      border: 2px solid #3A3A35;
+      box-shadow:
+        0 26px 46px -14px rgba(20, 20, 19, 0.34),
+        6px 6px 0px var(--shadow-ink);
+      position: relative;
+      cursor: pointer;
+    }
+    @media (max-width: 400px) {
+      .phone-bezel {
+        width: 292px;
+        height: 604px;
+        border-radius: 36px;
+      }
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+      background: #141413;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes screenPop {
+      0% { opacity: 0.25; transform: scale(0.985); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .screen-animate { animation: screenPop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .scalloped-pill {
+      border-radius: 14px;
+      box-shadow: 0 0 0 1px rgba(126, 101, 128, 0.45);
+    }
+
+    .phone-lined-dark {
+      background-color: #1B1B19;
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 23px,
+        rgba(255, 255, 255, 0.06) 24px
+      );
+      line-height: 24px;
+    }
+
+    /* 3D Flashcard Flip */
+    .perspective-1000 { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Perforated Paper Tear */
+    .tear-line-bar { width: 0%; transition: width 0.28s linear; }
+    .tear-line-bar.zipping { width: 100%; }
+    .tear-top, .tear-bottom { transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease; }
+    .torn .tear-top { transform: translateY(-10px) rotate(-2.5deg); opacity: 0; }
+    .torn .tear-bottom { transform: translateY(26px) rotate(4deg); opacity: 0; }
+
+    /* Animations */
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.2deg); }
+    }
+    @keyframes avatarHop {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.1, 0.92) translateY(-12px) rotate(-3deg); }
+      70% { transform: scale(0.95, 1.05) translateY(2px) rotate(2deg); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @keyframes stampPop {
+      0% { transform: scale(0.3) rotate(-14deg); opacity: 0; }
+      70% { transform: scale(1.14) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.45; }
+    }
+    @keyframes verifiedStamp {
+      0% { transform: scale(2.1) rotate(-18deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-7deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+    @keyframes passStamp {
+      0% { transform: scale(1.18) rotate(-3deg); }
+      60% { transform: scale(0.95) rotate(1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .avatar-bob { animation: idleBob 3.2s ease-in-out infinite; }
+    .avatar-hop { animation: avatarHop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .eye-blink { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+    .stamp-pop { animation: stampPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+    .verified-stamp { animation: verifiedStamp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .pass-stamp-anim { animation: passStamp 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    /* Highlight Canvas */
+    #hlCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="paper-grain min-h-screen antialiased selection:bg-[#FFF9C4] selection:text-[#141413]">
+
+  <!-- ============================================================
+       1. STICKY MATTE NAVBAR
+       ============================================================ -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-card ink-shadow-sm flex items-center justify-center group-hover:-rotate-3 transition-transform">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="text-ink">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </div>
+        <span class="font-extrabold text-lg tracking-tight text-ink">VaultPDF</span>
+        <!-- Live Navbar Download Counter Badge -->
+        <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold px-2.5 py-1 rounded-md bg-card-alt border-hairline text-ink">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#5F7A61] pulse-dot"></span>
+          <span class="dl-count-num">0</span> downloads
+        </span>
+      </a>
+
+      <!-- Smooth Scroll Links -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-ink-muted">
+        <a href="#screens" class="hover:text-ink transition-colors">Screens</a>
+        <a href="#playground" class="hover:text-ink transition-colors">Playground</a>
+        <a href="#squad" class="hover:text-ink transition-colors">Tour Squad</a>
+        <a href="#download" class="hover:text-ink transition-colors">Download</a>
+      </nav>
+
+      <!-- Theme Toggle + Get APK -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" aria-label="Toggle Light and Dark Theme (Shortcut: T)" title="Press T to toggle theme"
+          class="tactile-btn font-mono text-xs font-semibold px-2.5 sm:px-3 py-2 rounded-lg bg-card ink-shadow-sm text-ink flex items-center gap-1.5">
+          <span id="themeDot" class="w-2.5 h-2.5 rounded-full bg-[#C99A4E] inline-block"></span>
+          <span id="themeLabel" class="hidden sm:inline">Warm Paper</span>
+          <span class="font-mono text-[10px] opacity-60 hidden lg:inline">[T]</span>
+        </button>
+
+        <button type="button" onclick="handleApkDownload()"
+          class="tactile-btn font-mono text-xs font-semibold px-3 sm:px-3.5 py-2 rounded-lg bg-[var(--ink)] text-[var(--bg)] border border-[var(--ink)] shadow-[2px_2px_0px_var(--sage)] flex items-center gap-1.5">
+          <span>Get APK ↓</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================
+         2. HERO SECTION (EDITORIAL SPLIT + LIVE STAMPING PASS)
+         ============================================================ -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 md:pt-16 md:pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Left Column -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-md bg-[#C8E6C9] text-[#141413] border border-[#141413] shadow-[2px_2px_0px_var(--shadow-ink)]">
+            <span class="w-2 h-2 rounded-full bg-[#5F7A61]"></span>
+            100% OFFLINE · ZERO API KEYS · ANDROID
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-[-0.03em] leading-[1.04] text-ink">
+            Your PDFs, <span class="inline-block px-2.5 -mx-1 rounded-lg bg-[#FFF9C4] text-[#141413] -rotate-1 border border-[#141413]/20">Finally Tactile.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed font-medium">
+            A matte stationery study vault built for Gen Z students. Pin PDFs with washi tape, highlight in pastel ink, flip 3D flashcards offline, and attach Gemini solved answers—with zero cloud accounts or subscriptions.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <button type="button" onclick="handleApkDownload()"
+              class="tactile-btn px-6 py-3.5 rounded-xl bg-[var(--ink)] text-[var(--bg)] font-bold text-sm sm:text-base border border-[var(--ink)] shadow-[3px_3px_0px_var(--sage)] flex items-center gap-2.5">
+              <span>↓ Download APK</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded bg-white/15">
+                <span class="dl-count-num">0</span> downloads
+              </span>
+            </button>
+
+            <a href="#playground"
+              class="tactile-btn px-5 py-3.5 rounded-xl bg-card text-ink font-bold text-sm sm:text-base ink-shadow flex items-center gap-2">
+              <span>Try Playground ↓</span>
+            </a>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-ink-muted">
+            <span>✓ 8 REAL APP SCREENS</span>
+            <span>✓ LOCAL ROOM DB</span>
+            <span>✓ BUILT-IN TRIAL PDF</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Tilted "VAULT PASS 01" ID Card -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-md pt-6">
+            <!-- Washi Tape Across Top -->
+            <div class="washi-tape bg-[#FFCCBC] w-40 h-8 mx-auto -mb-4 relative z-20 -rotate-2 flex items-center justify-center">
+              <span class="font-mono text-[10px] font-bold text-[#141413]/75 tracking-widest">VAULT PASS 01</span>
+            </div>
+
+            <!-- Peeking Foldy Avatar Top-Right -->
+            <div class="absolute -top-2 right-5 z-30 w-16 h-16 avatar-bob pointer-events-none">
+              <svg viewBox="0 0 84 84" fill="none" class="w-full h-full drop-shadow-sm">
+                <path d="M16 24C16 19.6 19.6 16 24 16H38L44 22H64C68.4 22 72 25.6 72 30V62C72 66.4 68.4 70 64 70H24C19.6 70 16 66.4 16 62V24Z" fill="#5F7A61" stroke="#141413" stroke-width="3"/>
+                <ellipse cx="34" cy="44" rx="4.5" ry="6.5" fill="#F9F8F6" stroke="#141413" stroke-width="2" class="eye-blink"/>
+                <ellipse cx="52" cy="44" rx="4.5" ry="6.5" fill="#F9F8F6" stroke="#141413" stroke-width="2" class="eye-blink"/>
+                <circle cx="35" cy="45" r="2" fill="#141413"/>
+                <circle cx="53" cy="45" r="2" fill="#141413"/>
+                <path d="M38 56Q43 61 48 56" stroke="#141413" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- Tilted Sculptural Member Pass Card -->
+            <div id="heroPassCard" class="bg-card ink-shadow rounded-2xl p-6 -rotate-2 hover:rotate-0 transition-transform duration-300 relative">
+              <div class="flex items-center justify-between border-b border-[var(--border)] pb-3 mb-4">
+                <div>
+                  <p class="font-mono text-[10px] font-bold uppercase tracking-widest text-ink-muted">VAULTPDF MEMBER</p>
+                  <p class="font-mono text-[11px] font-semibold text-[#5F7A61] mt-0.5">● OFFLINE · LOCAL ONLY</p>
+                </div>
+                <span id="heroStampBadge" class="font-mono text-[10px] font-semibold px-2 py-1 rounded bg-card-alt border-hairline text-ink">
+                  PASS 01
+                </span>
+              </div>
+
+              <!-- Live Stamped Name Box -->
+              <div class="bg-card-alt border-hairline rounded-xl p-4 mb-4 min-h-[86px] flex flex-col justify-center">
+                <span class="font-mono text-[10px] uppercase tracking-widest text-ink-muted mb-1">ISSUED TO</span>
+                <div id="heroStampedName" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink break-words leading-tight">
+                  DIPANKAR
+                </div>
+              </div>
+
+              <!-- Live Input + Stamp My Pass Button -->
+              <div class="flex gap-2 mb-4">
+                <input id="heroNameInput" type="text" maxlength="20" placeholder="Type your name..." value="Dipankar"
+                  aria-label="Your name for Vault Pass"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 rounded-lg bg-paper border-hairline font-sans font-bold text-sm text-ink focus:outline-none focus:border-[var(--ink)]" />
+                <button id="stampPassBtn" type="button" onclick="stampHeroPass()"
+                  class="tactile-btn shrink-0 font-mono text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] border border-[var(--ink)] shadow-[2px_2px_0px_var(--ochre)]">
+                  Stamp My Pass
+                </button>
+              </div>
+
+              <!-- Pass Footer Metadata -->
+              <div class="flex items-center justify-between pt-2 border-t border-dashed border-[var(--border)] font-mono text-[11px] text-ink-muted">
+                <span id="heroMemberNo">NO. 001</span>
+                <span class="text-ink font-semibold">VALID FOREVER</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. "INSIDE VAULTPDF" — 3D REAL APP SHOWCASE & HD LIGHTBOX
+         ============================================================ -->
+    <section id="screens" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--border)]">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-[#5F7A61]">
+            INSIDE VAULTPDF · 8 RAZOR-SHARP SCREENS
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-ink mt-1.5">
+            Every screen feels like real stationery.
+          </h2>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="screenFilters" class="flex flex-wrap gap-2">
+          <button type="button" data-cat="all" class="filter-pill tactile font-mono text-xs font-semibold px-3.5 py-2 rounded-lg bg-[var(--ink)] text-[var(--bg)] border border-[var(--ink)]">All (8)</button>
+          <button type="button" data-cat="onboarding" class="filter-pill tactile font-mono text-xs font-semibold px-3.5 py-2 rounded-lg bg-card border-hairline text-ink-muted hover:text-ink">Onboarding</button>
+          <button type="button" data-cat="reader" class="filter-pill tactile font-mono text-xs font-semibold px-3.5 py-2 rounded-lg bg-card border-hairline text-ink-muted hover:text-ink">Reader &amp; Tools</button>
+          <button type="button" data-cat="study" class="filter-pill tactile font-mono text-xs font-semibold px-3.5 py-2 rounded-lg bg-card border-hairline text-ink-muted hover:text-ink">Study &amp; AI</button>
+          <button type="button" data-cat="avatars" class="filter-pill tactile font-mono text-xs font-semibold px-3.5 py-2 rounded-lg bg-card border-hairline text-ink-muted hover:text-ink">Tour Squad</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- LEFT: 3D Mouse-Tilting Phone Mockup Stage -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div id="phoneStage" class="phone-stage relative py-4 px-2 flex justify-center w-full">
+            <div id="stageWashi" class="washi-tape bg-[#C8E6C9] w-28 h-7 absolute top-2 right-6 sm:right-12 z-30 rotate-12 pointer-events-none flex items-center justify-center">
+              <span class="font-mono text-[9px] font-bold text-[#141413]/75 tracking-widest">LIVE UI</span>
+            </div>
+
+            <svg class="absolute top-20 left-2 sm:left-6 z-30 w-9 h-14 text-ink -rotate-12 pointer-events-none drop-shadow-sm" viewBox="0 0 40 60" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <path d="M12 46V16a8 8 0 0 1 16 0v26a5 5 0 0 1-10 0V18a2 2 0 0 1 4 0v20"/>
+            </svg>
+
+            <div id="phoneTiltWrap" class="phone-tilt-wrap">
+              <div class="phone-bezel" onclick="openLightbox()" title="Click to inspect in HD Lightbox">
+                <div id="phoneScreenMount" class="phone-screen"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="stepScreen(-1)" class="tactile-btn font-mono text-xs font-semibold px-3 py-2 rounded-lg bg-card ink-shadow-sm text-ink">← Prev</button>
+            <button type="button" onclick="stepScreen(1)" class="tactile-btn font-mono text-xs font-semibold px-3 py-2 rounded-lg bg-card ink-shadow-sm text-ink">Next →</button>
+            <button id="autoPlayBtn" type="button" onclick="toggleAutoPlay()" class="tactile-btn font-mono text-xs font-semibold px-3 py-2 rounded-lg bg-card ink-shadow-sm text-ink">▶ Auto-Play</button>
+            <button type="button" onclick="openLightbox()" class="tactile-btn font-mono text-xs font-semibold px-3.5 py-2 rounded-lg bg-[var(--ink)] text-[var(--bg)] border border-[var(--ink)] shadow-[2px_2px_0px_var(--ochre)]">⤢ Inspect HD</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Inspector & Fanned Thumbnail Deck -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-card ink-shadow rounded-2xl p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span id="inspTag" class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded bg-[#C8E6C9] text-[#141413]">
+                HOME LIBRARY · MATTE GRAPHITE
+              </span>
+              <span id="inspIndex" class="font-mono text-xs font-semibold text-ink-muted">SCREEN 01 / 08</span>
+            </div>
+
+            <h3 id="inspTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+              Home Library &amp; Washi Pins
+            </h3>
+            <p id="inspCaption" class="text-sm sm:text-base text-ink-muted mt-2 leading-relaxed"></p>
+
+            <div id="inspControlsWrap" class="hidden mt-4 pt-4 border-t border-dashed border-[var(--border)]">
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-muted block mb-2">INTERACTIVE SCREEN CONTROLS:</span>
+              <div id="inspControls" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs font-semibold uppercase tracking-widest text-ink-muted">PINNED INDEX DECK (CLICK ANY SCREEN)</span>
+              <span class="font-mono text-[11px] text-ink-muted">Tap phone for HD Lightbox</span>
+            </div>
+            <div id="thumbGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4. INTERACTIVE 2×2 STATIONERY PHYSICS PLAYGROUND
+         ============================================================ -->
+    <section id="playground" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--border)]">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-[#5C7285]">LIVE SANDBOX</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-ink mt-1">
+            Try the stationery physics.
+          </h2>
+        </div>
+        <p class="font-mono text-xs text-ink-muted max-w-xs">
+          Draw highlights with mouse/touch, flip 3D cards, tear paper to trash, and simulate Gemini answers.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- WIDGET 1: Real HTML5 Canvas Pastel Highlighter & Sticker Sheet -->
+        <div class="bg-card ink-shadow rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-muted">01 · DRAW &amp; STAMP</span>
+                <h3 class="text-xl font-extrabold text-ink">Pastel Highlighter &amp; Stickers</h3>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="undoCanvasBtn" type="button" onclick="undoHighlightStroke()" class="tactile font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-card-alt border-hairline text-ink-muted hover:text-ink">Undo</button>
+                <button id="clearSheetBtn" type="button" onclick="clearHighlightSheet()" class="tactile font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-card-alt border-hairline text-ink-muted hover:text-ink">Clear</button>
+              </div>
+            </div>
+
+            <!-- Pastel Color Swatches -->
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="font-mono text-[11px] text-ink-muted mr-1">INK:</span>
+              <button type="button" data-hl="rgba(200, 230, 201, 0.55)" class="hl-swatch w-7 h-7 rounded-full bg-[#C8E6C9] border-2 border-[var(--ink)] tactile" title="Matcha"></button>
+              <button type="button" data-hl="rgba(255, 204, 188, 0.55)" class="hl-swatch w-7 h-7 rounded-full bg-[#FFCCBC] border border-[var(--border)] tactile" title="Peach"></button>
+              <button type="button" data-hl="rgba(255, 249, 196, 0.65)" class="hl-swatch w-7 h-7 rounded-full bg-[#FFF9C4] border border-[var(--border)] tactile" title="Buttercream"></button>
+              <button type="button" data-hl="rgba(225, 190, 231, 0.55)" class="hl-swatch w-7 h-7 rounded-full bg-[#E1BEE7] border border-[var(--border)] tactile" title="Lavender"></button>
+            </div>
+
+            <!-- Cute Sticker Stamps -->
+            <div class="flex flex-wrap items-center gap-2 mb-3.5">
+              <span class="font-mono text-[11px] text-ink-muted mr-1">STAMP:</span>
+              <button type="button" onclick="stampSticker('bow')" class="tactile font-mono text-xs px-2.5 py-1 rounded-lg bg-[#F8BBD0] text-[#141413] border border-[#141413]/20 font-semibold">🎀 Bow</button>
+              <button type="button" onclick="stampSticker('sparkle')" class="tactile font-mono text-xs px-2.5 py-1 rounded-lg bg-[#FFF9C4] text-[#141413] border border-[#141413]/20 font-semibold">✦ Sparkle</button>
+              <button type="button" onclick="stampSticker('star')" class="tactile font-mono text-xs px-2.5 py-1 rounded-lg bg-[#FFCCBC] text-[#141413] border border-[#141413]/20 font-semibold">★ Star</button>
+            </div>
+
+            <!-- Interactive Mini PDF Page with Responsive HTML5 Canvas Overlay -->
+            <div id="hlCanvasWrap" class="relative bg-paper border-hairline rounded-xl p-4 min-h-[196px] overflow-hidden select-none">
+              <div class="flex justify-between font-mono text-[10px] text-ink-muted border-b border-[var(--border)] pb-2 mb-2.5 pointer-events-none">
+                <span>TRIAL_SHEET.PDF</span>
+                <span>DRAW WITH MOUSE / TOUCH</span>
+              </div>
+              <div class="text-sm leading-relaxed text-ink space-y-2 pointer-events-none relative z-0">
+                <p><strong>1. Photosynthesis:</strong> Converts light energy into glucose inside chloroplasts using chlorophyll.</p>
+                <p><strong>2. Mitochondria:</strong> Generates ATP—the usable energy currency of the cell.</p>
+                <p><strong>3. Ohm's Law:</strong> V = I × R at constant temperature.</p>
+              </div>
+              <!-- Translucent Drawing Canvas -->
+              <canvas id="hlCanvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+              <!-- Stamped Stickers Layer -->
+              <div id="stickerLayer" class="pointer-events-none absolute inset-0 z-20"></div>
+            </div>
+          </div>
+          <p class="font-mono text-[11px] text-ink-muted mt-3">Drag across the sheet to draw smooth translucent highlights, or stamp stickers.</p>
+        </div>
+
+        <!-- WIDGET 2: 3D-Flip Flashcard Deck (4 Cards + Mastered Counter) -->
+        <div class="bg-card ink-shadow rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-muted">02 · ACTIVE RECALL</span>
+                <h3 class="text-xl font-extrabold text-ink">3D-Flip Flashcard Deck</h3>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="pgMasteredBadge" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-[#C8E6C9] text-[#141413]">Mastered: 0/4</span>
+                <span id="pgCardCount" class="font-mono text-xs font-semibold px-2 py-1 rounded-md bg-card-alt border-hairline text-ink">1 / 4</span>
+              </div>
+            </div>
+
+            <div class="relative h-[206px] flex items-center justify-center perspective-1000 my-2">
+              <div class="absolute w-[92%] h-[184px] bg-card-alt border-hairline rounded-2xl translate-y-3 rotate-2"></div>
+              <div id="pgFlashcard" onclick="flipPgCard()" class="relative w-full h-[192px] cursor-pointer preserve-3d transition-transform duration-500">
+                <!-- Front -->
+                <div class="absolute inset-0 backface-hidden bg-paper ink-shadow rounded-2xl p-5 flex flex-col justify-between">
+                  <div class="flex justify-between font-mono text-[10px] text-ink-muted">
+                    <span id="pgCardSubj">BIOLOGY · AUTO QUESTION</span>
+                    <span>TAP TO FLIP ↻</span>
+                  </div>
+                  <p id="pgCardFront" class="text-lg font-extrabold text-ink text-center">
+                    What is Photosynthesis?
+                  </p>
+                  <div class="font-mono text-[10px] text-center text-ink-muted">100% OFFLINE FLASHCARD</div>
+                </div>
+                <!-- Back -->
+                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-[#FFF9C4] text-[#141413] border border-[#141413] shadow-[3px_3px_0px_#141413] rounded-2xl p-5 flex flex-col justify-between">
+                  <div class="flex justify-between font-mono text-[10px] opacity-75">
+                    <span>ANSWER</span>
+                    <span>TAP TO FLIP ↻</span>
+                  </div>
+                  <p id="pgCardBack" class="text-sm sm:text-base font-bold text-center">
+                    The biochemical process by which plants convert light energy into glucose using chlorophyll inside chloroplasts.
+                  </p>
+                  <div class="font-mono text-[10px] text-center opacity-75">TAP TO FLIP BACK ↻</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 mt-3">
+            <button type="button" onclick="markPgCard(false)" class="tactile-btn flex-1 py-2.5 rounded-xl bg-card-alt border-hairline font-bold text-sm text-ink">
+              ↺ Revise Again
+            </button>
+            <button type="button" onclick="markPgCard(true)" class="tactile-btn flex-1 py-2.5 rounded-xl bg-[var(--ink)] text-[var(--bg)] font-bold text-sm border border-[var(--ink)] shadow-[2px_2px_0px_var(--sage)]">
+              Got It ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- WIDGET 3: Perforated "Paper Tear" Delete -->
+        <div class="bg-card ink-shadow rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-ink-muted">03 · MOTION PHYSICS</span>
+                <h3 class="text-xl font-extrabold text-ink">Perforated "Paper Tear" Delete</h3>
+              </div>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-card-alt border-hairline text-ink-muted">7-DAY TRASH</span>
+            </div>
+
+            <div class="relative min-h-[168px] flex items-center justify-center my-2">
+              <div id="tearCardWrap" class="w-full relative">
+                <div class="tear-top bg-paper border-hairline border-b-0 rounded-t-xl px-4 pt-4 pb-3 flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-[#F8BBD0] text-[#141413] font-mono text-xs font-bold flex items-center justify-center border border-[#141413]/20">PDF</div>
+                    <div>
+                      <p class="font-bold text-sm text-ink">Old_Chapter_Draft.pdf</p>
+                      <p class="font-mono text-[11px] text-ink-muted">240 KB · 12 Pages</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-card-alt border-hairline text-ink-muted">DRAFT</span>
+                </div>
+                <div class="relative h-1 bg-paper border-x border-[var(--border)] overflow-hidden">
+                  <div id="tearLineBar" class="tear-line-bar h-full border-t-2 border-dashed border-[#B85D53]"></div>
+                </div>
+                <div class="tear-bottom bg-paper border-hairline border-t-0 rounded-b-xl px-4 pt-3 pb-4 flex items-center justify-between">
+                  <span class="font-mono text-[11px] text-ink-muted">Start Here · Saved locally</span>
+                  <button type="button" onclick="triggerPaperTear()" class="tactile-btn font-mono text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#B85D53] text-white border border-[#141413] shadow-[2px_2px_0px_var(--shadow-ink)]">
+                    Tear to 7-Day Trash ✂
+                  </button>
+                </div>
+              </div>
+
+              <div id="tearUndoPill" class="hidden absolute inset-0 flex-col items-center justify-center gap-2.5 bg-card-alt border-hairline rounded-xl p-5 text-center">
+                <p class="font-bold text-sm text-ink">Torn &amp; Moved to 7-Day Trash</p>
+                <p class="font-mono text-[11px] text-ink-muted">Recoverable offline for 7 days.</p>
+                <button type="button" onclick="restorePaperTear()" class="tactile-btn font-mono text-xs font-semibold px-4 py-2 rounded-lg bg-[var(--ink)] text-[var(--bg)]">
+                  Restore from Trash ↺
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="font-mono text-[11px] text-ink-muted mt-3">Deleting a PDF animates a serrated paper tear before archiving.</p>
+        </div>
+
+        <!-- WIDGET 4: Answer-Code Bridge Simulator (3 Interactive Steps) -->
+        <div class="bg-card ink-shadow rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-[#7E6580]">04 · ZERO API KEYS</span>
+                <h3 class="text-xl font-extrabold text-ink">Answer-Code Bridge Simulator</h3>
+              </div>
+              <button type="button" onclick="resetBridgeSim()" class="tactile font-mono text-[11px] font-semibold px-2 py-1 rounded bg-card-alt border-hairline text-ink-muted hover:text-ink">Reset</button>
+            </div>
+
+            <!-- Step 1 & Step 2 Controls -->
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button id="copyPromptBtn" type="button" onclick="copyGeminiPrompt()" class="tactile-btn font-mono text-xs font-semibold px-3 py-1.5 rounded-lg bg-card-alt border-hairline text-ink">
+                1. Copy Prompt ❐
+              </button>
+              <button type="button" onclick="populateSampleJson()" class="tactile-btn font-mono text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#E1BEE7] text-[#141413] border border-[#141413]/30">
+                2. Paste Sample JSON
+              </button>
+              <button id="unlockAnsBtn" type="button" onclick="unlockBridgeAnswers()" class="tactile-btn font-mono text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] border border-[var(--ink)]">
+                3. Unlock Answers ✦
+              </button>
+            </div>
+
+            <!-- JSON Input / Preview Area -->
+            <textarea id="bridgeJsonInput" rows="3" placeholder='Paste Gemini JSON here, or tap "2. Paste Sample JSON"...'
+              class="w-full p-3 rounded-xl bg-paper border-hairline font-mono text-[11px] text-ink focus:outline-none focus:border-[var(--ink)] resize-none"></textarea>
+
+            <!-- Unlocked Tappable Q1 / Q2 Badges + Answer Card -->
+            <div id="bridgeUnlockedArea" class="hidden mt-3 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="showBridgeAnswer('q1')" class="tactile font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E1BEE7] text-[#141413] border border-[#141413]">
+                  Q1 • Ans
+                </button>
+                <button type="button" onclick="showBridgeAnswer('q2')" class="tactile font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-[#C8E6C9] text-[#141413] border border-[#141413]">
+                  Q2 • Ans
+                </button>
+                <span class="font-mono text-[10px] text-[#5F7A61] font-bold">✓ 2 Offline Answers Unlocked</span>
+              </div>
+              <div id="bridgeAnswerCard" class="bg-paper border-hairline rounded-xl p-3 text-xs text-ink">
+                <p class="font-bold">Q1 (2 Marks) · Define photosynthesis &amp; name pigment + organelle.</p>
+                <p class="text-ink-muted mt-1">Converts light energy into glucose via <strong class="text-ink">Chlorophyll</strong> inside <strong class="text-ink">Chloroplasts</strong>.</p>
+              </div>
+            </div>
+          </div>
+          <p class="font-mono text-[11px] text-ink-muted mt-3">Works with free Gemini—copy prompt, paste JSON once, study offline forever.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. MEET THE TOUR SQUAD (ANIMATED SVG AVATARS + CYCLING TIPS)
+         ============================================================ -->
+    <section id="squad" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-[var(--border)]">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="font-mono text-xs font-semibold uppercase tracking-widest text-[#7E6580]">SPOTLIGHT GUIDE SQUAD</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-ink mt-1">
+          Meet the Tour Squad.
+        </h2>
+        <p class="text-sm sm:text-base text-ink-muted mt-2">
+          Four paper-cutout stationery buddies that guide you on first launch. Click any character to bounce them and cycle their study tips!
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Foldy -->
+        <button type="button" onclick="bounceSquad(this, 'foldy')" class="tactile bg-card ink-shadow rounded-2xl p-5 flex flex-col items-center text-center -rotate-1 hover:rotate-0 transition-transform">
+          <div class="w-24 h-24 flex items-center justify-center mb-3 avatar-bob">
+            <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+              <path d="M16 24C16 19.6 19.6 16 24 16H38L44 22H64C68.4 22 72 25.6 72 30V62C72 66.4 68.4 70 64 70H24C19.6 70 16 66.4 16 62V24Z" fill="#5F7A61" stroke="#141413" stroke-width="2.5"/>
+              <ellipse cx="34" cy="44" rx="4.5" ry="6.5" fill="#F9F8F6" stroke="#141413" stroke-width="2" class="eye-blink"/>
+              <ellipse cx="52" cy="44" rx="4.5" ry="6.5" fill="#F9F8F6" stroke="#141413" stroke-width="2" class="eye-blink"/>
+              <circle cx="35" cy="45" r="2" fill="#141413"/><circle cx="53" cy="45" r="2" fill="#141413"/>
+              <path d="M38 56Q43 61 48 56" stroke="#141413" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[#C8E6C9] text-[#141413] mb-1">FOLDER BUDDY</span>
+          <h3 class="text-lg font-extrabold text-ink">Foldy</h3>
+          <p class="squad-tip text-xs text-ink-muted mt-2 bg-card-alt border-hairline rounded-lg px-2.5 py-2 w-full">
+            "Tap + to make subject folders or scan notebook pages!"
+          </p>
+        </button>
+
+        <!-- Pip -->
+        <button type="button" onclick="bounceSquad(this, 'pip')" class="tactile bg-card ink-shadow rounded-2xl p-5 flex flex-col items-center text-center rotate-1 hover:rotate-0 transition-transform">
+          <div class="w-24 h-24 flex items-center justify-center mb-3 avatar-bob" style="animation-delay:0.4s;">
+            <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+              <path d="M42 14C52 14 58 20 64 24C70 28 73 36 70 46C67 56 64 68 50 70C36 72 22 68 17 56C12 44 16 28 24 22C30 17 34 14 42 14Z" fill="#F8BBD0" stroke="#141413" stroke-width="2.5"/>
+              <circle cx="33" cy="41" r="4.5" fill="#141413" class="eye-blink"/>
+              <circle cx="51" cy="41" r="4.5" fill="#141413" class="eye-blink"/>
+              <circle cx="34.5" cy="39.5" r="1.4" fill="#FFFFFF"/><circle cx="52.5" cy="39.5" r="1.4" fill="#FFFFFF"/>
+              <path d="M37 51C40 54 44 54 47 51" stroke="#141413" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="54" y="50" width="14" height="7" rx="3" transform="rotate(-25 54 50)" fill="#FFF9C4" stroke="#141413" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[#F8BBD0] text-[#141413] mb-1">HIGHLIGHTER BLOB</span>
+          <h3 class="text-lg font-extrabold text-ink">Pip</h3>
+          <p class="squad-tip text-xs text-ink-muted mt-2 bg-card-alt border-hairline rounded-lg px-2.5 py-2 w-full">
+            "Highlight key formulas in Matcha, Peach, or Lavender!"
+          </p>
+        </button>
+
+        <!-- Nerdie -->
+        <button type="button" onclick="bounceSquad(this, 'nerdie')" class="tactile bg-card ink-shadow rounded-2xl p-5 flex flex-col items-center text-center -rotate-1 hover:rotate-0 transition-transform">
+          <div class="w-24 h-24 flex items-center justify-center mb-3 avatar-bob" style="animation-delay:0.8s;">
+            <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+              <rect x="18" y="20" width="48" height="48" rx="14" fill="#5C7285" stroke="#141413" stroke-width="2.5"/>
+              <circle cx="32" cy="42" r="9.5" fill="#F9F8F6" stroke="#141413" stroke-width="2.5"/>
+              <circle cx="52" cy="42" r="9.5" fill="#F9F8F6" stroke="#141413" stroke-width="2.5"/>
+              <line x1="41.5" y1="42" x2="42.5" y2="42" stroke="#141413" stroke-width="2.5"/>
+              <circle cx="32" cy="42" r="3" fill="#141413" class="eye-blink"/>
+              <circle cx="52" cy="42" r="3" fill="#141413" class="eye-blink"/>
+              <polygon points="42,50 38,56 46,56" fill="#C99A4E" stroke="#141413" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[#CDE7F5] text-[#141413] mb-1">BOOK OWL</span>
+          <h3 class="text-lg font-extrabold text-ink">Nerdie</h3>
+          <p class="squad-tip text-xs text-ink-muted mt-2 bg-card-alt border-hairline rounded-lg px-2.5 py-2 w-full">
+            "Generate a 5-point Quick Digest 100% offline!"
+          </p>
+        </button>
+
+        <!-- Zippy -->
+        <button type="button" onclick="bounceSquad(this, 'zippy')" class="tactile bg-card ink-shadow rounded-2xl p-5 flex flex-col items-center text-center rotate-1 hover:rotate-0 transition-transform">
+          <div class="w-24 h-24 flex items-center justify-center mb-3 avatar-bob" style="animation-delay:1.2s;">
+            <svg width="84" height="84" viewBox="0 0 84 84" fill="none">
+              <path d="M18 24H66V36C62 36 60 39 60 42C60 45 62 48 66 48V62H18V48C22 48 24 45 24 42C24 39 22 36 18 36V24Z" fill="#E1BEE7" stroke="#141413" stroke-width="2.5"/>
+              <path d="M33 36L35 40L39 42L35 44L33 48L31 44L27 42L31 40Z" fill="#141413"/>
+              <path d="M51 36L53 40L57 42L53 44L51 48L49 44L45 42L49 40Z" fill="#141413"/>
+              <path d="M37 53Q42 57 47 53" stroke="#141413" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[#E1BEE7] text-[#141413] mb-1">SPARKLE TICKET</span>
+          <h3 class="text-lg font-extrabold text-ink">Zippy</h3>
+          <p class="squad-tip text-xs text-ink-muted mt-2 bg-card-alt border-hairline rounded-lg px-2.5 py-2 w-full">
+            "Paste Gemini JSON once to unlock offline Q&amp;A chips!"
+          </p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. BOARDING-PASS DOWNLOAD SECTION & 3-STEP INSTALL GUIDE
+         ============================================================ -->
+    <section id="download" class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-20">
+      <div class="notched-ticket bg-card ink-shadow rounded-2xl overflow-hidden relative">
+        <!-- Celebratory Stamp Overlay -->
+        <div id="downloadStamp" class="hidden absolute top-5 right-6 z-20 px-3 py-1.5 rounded-lg border-2 border-[#5F7A61] bg-[#C8E6C9] text-[#141413] font-mono text-xs font-extrabold tracking-widest uppercase">
+          ✓ +1 COUNTED
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-8 p-7 sm:p-9 border-b md:border-b-0 md:border-r border-dashed border-[var(--border)]">
+            <div class="flex flex-wrap items-center gap-3 mb-2">
+              <span class="font-mono text-xs font-semibold text-[#5F7A61] tracking-wider">● VAULTPDF · v1.0</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-card-alt border-hairline text-ink-muted">Android</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-card-alt border-hairline text-ink-muted">100% Offline</span>
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-ink">
+              Put Paper &amp; Ink in your pocket.
+            </h2>
+
+            <!-- Live Global Download Counter Bar -->
+            <div class="mt-4 inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2 rounded-xl bg-card-alt border-hairline">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#5F7A61] pulse-dot"></span>
+              <span class="font-mono text-sm font-bold text-ink">
+                <span class="dl-count-num">0</span> Total Downloads
+              </span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#5F7A61] font-semibold">
+                · Live counter active
+              </span>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <button type="button" onclick="handleApkDownload()"
+                class="tactile-btn px-6 py-3.5 rounded-xl bg-[var(--ink)] text-[var(--bg)] font-bold text-sm sm:text-base border border-[var(--ink)] shadow-[3px_3px_0px_var(--ochre)] inline-flex items-center gap-2">
+                <span>↓ Download VaultPDF APK</span>
+                <span class="font-mono text-xs opacity-75">v1.0</span>
+              </button>
+              <span class="font-mono text-xs text-ink-muted">Direct Drive Link · 0 Trackers</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-4 bg-card-alt p-6 flex flex-col items-center justify-center text-center gap-3">
+            <svg width="160" height="52" viewBox="0 0 160 52" fill="currentColor" class="text-ink">
+              <rect x="2" y="2" width="4" height="48"/><rect x="9" y="2" width="2" height="48"/>
+              <rect x="14" y="2" width="6" height="48"/><rect x="24" y="2" width="2" height="48"/>
+              <rect x="30" y="2" width="4" height="48"/><rect x="38" y="2" width="8" height="48"/>
+              <rect x="50" y="2" width="2" height="48"/><rect x="56" y="2" width="4" height="48"/>
+              <rect x="64" y="2" width="2" height="48"/><rect x="70" y="2" width="6" height="48"/>
+              <rect x="80" y="2" width="4" height="48"/><rect x="88" y="2" width="2" height="48"/>
+              <rect x="94" y="2" width="6" height="48"/><rect x="104" y="2" width="2" height="48"/>
+              <rect x="110" y="2" width="4" height="48"/><rect x="118" y="2" width="8" height="48"/>
+              <rect x="130" y="2" width="2" height="48"/><rect x="136" y="2" width="4" height="48"/>
+              <rect x="144" y="2" width="6" height="48"/><rect x="154" y="2" width="4" height="48"/>
+            </svg>
+            <span class="font-mono text-[11px] font-semibold tracking-widest text-ink-muted">VP-OFFLINE-2026-IN</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Step Matte Install Guide -->
+      <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-card border-hairline rounded-xl p-4">
+          <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#C8E6C9] text-[#141413]">STEP 01</span>
+          <p class="font-bold text-sm text-ink mt-2">Tap Download APK</p>
+          <p class="text-xs text-ink-muted mt-1 leading-relaxed">If Google Drive says it can't scan the file for viruses, tap <strong class="text-ink">Download anyway</strong>.</p>
+        </div>
+        <div class="bg-card border-hairline rounded-xl p-4">
+          <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FFF9C4] text-[#141413]">STEP 02</span>
+          <p class="font-bold text-sm text-ink mt-2">Install on Android</p>
+          <p class="text-xs text-ink-muted mt-1 leading-relaxed">Open the downloaded <code class="font-mono text-[11px]">.apk</code> file and allow <strong class="text-ink">Install unknown apps</strong> if prompted.</p>
+        </div>
+        <div class="bg-card border-hairline rounded-xl p-4">
+          <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#E1BEE7] text-[#141413]">STEP 03</span>
+          <p class="font-bold text-sm text-ink mt-2">Stamp &amp; Study Offline</p>
+          <p class="text-xs text-ink-muted mt-1 leading-relaxed">Launch VaultPDF, stamp your Vault Pass, and open the built-in <strong class="text-ink">3-page Trial Sheet</strong>.</p>
+        </div>
+      </div>
+
+      <footer class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-xs text-ink-muted">
+        <span>© 2026 VaultPDF — Offline Paper &amp; Ink PDF Studio</span>
+        <span>Built with Kotlin, Jetpack Compose &amp; Room</span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       FULL-SCREEN HD LIGHTBOX MODAL
+       ============================================================ -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4" onclick="if(event.target===this) closeLightbox()">
+    <div class="w-full max-w-4xl flex items-center justify-between text-[#ECE9E2] mb-3 px-2">
+      <div>
+        <span id="lbTag" class="font-mono text-[10px] uppercase tracking-widest text-[#C8E6C9]">SCREEN 01 / 08</span>
+        <h3 id="lbTitle" class="text-lg sm:text-xl font-extrabold">Home Library</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="stepScreen(-1)" class="tactile font-mono text-xs px-3 py-1.5 rounded-lg bg-[#272724] border border-[#3A3A35] text-white">← Prev</button>
+        <button type="button" onclick="stepScreen(1)" class="tactile font-mono text-xs px-3 py-1.5 rounded-lg bg-[#272724] border border-[#3A3A35] text-white">Next →</button>
+        <button type="button" onclick="closeLightbox()" class="tactile font-mono text-xs px-3 py-1.5 rounded-lg bg-[#B85D53] text-white font-bold">× Esc</button>
+      </div>
+    </div>
+
+    <div class="phone-bezel scale-95 sm:scale-105" style="cursor:default;">
+      <div id="lightboxScreenMount" class="phone-screen"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] text-center bg-[var(--ink)] text-[var(--bg)] font-mono text-xs font-semibold px-4 py-3 rounded-xl shadow-[3px_3px_0px_var(--sage)] border border-[var(--border)]">
+    +1 Download counted! Starting VaultPDF APK download... (Tip: If Google Drive says it can't scan for viruses, tap 'Download anyway'.)
+  </div>
+
+  <!-- ============================================================
+       FIREBASE REAL-TIME GLOBAL DOWNLOAD COUNTER MODULE
+       ============================================================ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const APK_URL = "https://drive.google.com/uc?export=download&id=1SD3IvtQ2SH0Jo76vS2PZF-scIUparg1U";
+    let localCount = 0;
+    let db = null;
+    let statsDocRef = null;
+    let currentUser = null;
+
+    function updateAllCounters(val) {
+      localCount = Math.max(0, Number(val) || 0);
+      document.querySelectorAll('.dl-count-num').forEach((el) => {
+        el.textContent = localCount.toLocaleString();
+      });
+    }
+
+    async function initDownloadCounter() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateAllCounters(localCount);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate BEFORE any Firestore operation
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+
+        // RULE 1: Strict public data path
+        statsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'stats', 'downloads');
+
+        // Listen for real-time global count updates
+        onSnapshot(
+          statsDocRef,
+          (snap) => {
+            if (snap.exists() && typeof snap.data().count === 'number') {
+              updateAllCounters(snap.data().count);
+            } else {
+              setDoc(statsDocRef, { count: 0 }, { merge: true }).catch(() => {});
+              updateAllCounters(0);
+            }
+          },
+          (err) => {
+            console.warn("Download counter listener fallback:", err);
+          }
+        );
+      } catch (err) {
+        console.warn("Firebase counter unavailable, using session counter:", err);
+        updateAllCounters(localCount);
+      }
+    }
+
+    // Global click handler for all Download APK buttons
+    window.handleApkDownload = async function () {
+      // 1. Optimistically increment UI immediately
+      updateAllCounters(localCount + 1);
+
+      // 2. Atomic Firestore increment if connected
+      if (statsDocRef && currentUser) {
+        try {
+          await setDoc(statsDocRef, { count: increment(1) }, { merge: true });
+        } catch (err) {
+          console.warn("Could not sync increment to Firestore:", err);
+        }
+      }
+
+      // 3. Visual celebratory stamp + toast notification
+      const stamp = document.getElementById('downloadStamp');
+      if (stamp) {
+        stamp.classList.remove('hidden', 'verified-stamp');
+        void stamp.offsetWidth;
+        stamp.classList.add('verified-stamp');
+      }
+      window.showToast("+1 Download counted! Starting VaultPDF APK download... (Tip: If Google Drive says it can't scan for viruses, tap 'Download anyway'.)");
+
+      // 4. Trigger real APK download in a new tab
+      window.open(APK_URL, '_blank', 'noopener,noreferrer');
+    };
+
+    initDownloadCounter();
+  </script>
+
+  <!-- ============================================================
+       MAIN INTERACTIVE UI SCRIPT (THEME, PASS, 8 SCREENS, PLAYGROUND)
+       ============================================================ -->
+  <script>
+    /* ------------------------------------------------------------
+       0. TOAST HELPER
+       ------------------------------------------------------------ */
+    window.showToast = function (msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 5000);
+    };
+
+    /* ------------------------------------------------------------
+       1. THEME TOGGLE (Warm Paper <-> Matte Graphite + 'T' Shortcut)
+       ------------------------------------------------------------ */
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const themeDot = document.getElementById('themeDot');
+
+    function toggleTheme() {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      themeLabel.textContent = next === 'dark' ? 'Matte Graphite' : 'Warm Paper';
+      themeDot.style.backgroundColor = next === 'dark' ? '#E1BEE7' : '#C99A4E';
+    }
+    themeToggle.addEventListener('click', toggleTheme);
+
+    /* ------------------------------------------------------------
+       2. HERO LIVE STAMPING PASS (Click or Enter)
+       ------------------------------------------------------------ */
+    const heroNameInput = document.getElementById('heroNameInput');
+    const heroStampedName = document.getElementById('heroStampedName');
+    const heroMemberNo = document.getElementById('heroMemberNo');
+    const heroPassCard = document.getElementById('heroPassCard');
+    let passCounter = 1;
+
+    function stampHeroPass() {
+      const v = heroNameInput.value.trim();
+      heroStampedName.textContent = v ? v.toUpperCase() : 'YOUR NAME...';
+      passCounter++;
+      heroMemberNo.textContent = `NO. ${String(passCounter).padStart(3, '0')}`;
+      heroPassCard.classList.remove('pass-stamp-anim');
+      void heroPassCard.offsetWidth;
+      heroPassCard.classList.add('pass-stamp-anim');
+      window.showToast(`Vault Pass stamped for ${v ? v.toUpperCase() : 'MEMBER'}!`);
+    }
+
+    heroNameInput.addEventListener('input', (e) => {
+      const v = e.target.value.trim();
+      heroStampedName.textContent = v ? v.toUpperCase() : 'YOUR NAME...';
+    });
+    heroNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        stampHeroPass();
+      }
+    });
+
+    /* ------------------------------------------------------------
+       3. REAL APP SHOWCASE (8 SCREENS + HD LIGHTBOX + 3D TILT)
+       ------------------------------------------------------------ */
+    const subState = {
+      onboardingStep: 1,
+      flashcardFlipped: false,
+      geminiTab: 'bridge',
+      tourAvatar: 'foldy',
+      viewerMode: 'sepia'
+    };
+
+    const SCREENS = [
+      {
+        id: 'home',
+        cat: 'reader',
+        tag: '01 · HOME LIBRARY',
+        washi: '#FFCCBC',
+        title: 'Home Library & Washi Pins',
+        short: 'Home Library',
+        caption: 'Your matte graphite desk: personal greeting, live PDF & storage counters, notched Exam Countdown tickets, and pinned PDFs held down with slanted peach washi tape & a wire paperclip.',
+        controls: [],
+        render: () => `
+          <div class="h-full bg-[#141413] text-[#ECE9E2] p-4 flex flex-col justify-between select-none overflow-hidden">
+            <div class="space-y-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-base tracking-tight">VaultPDF</span>
+                  <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-[#232320] text-[#A3A096] border border-[#30302C]">Start Here (1)</span>
+                </div>
+                <p class="text-sm font-bold text-[#ECE9E2] mt-1">Good afternoon, Dipankar</p>
+                <p class="font-mono text-[10px] text-[#A3A096]">1 PDFs · 240 KB · 1 folders</p>
+              </div>
+              <div class="bg-[#1E1E1C] border border-[#30302C] rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-[#8E8B82]">
+                <span>⌕</span><span>Search PDFs, folders, tags...</span>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold">Exam Countdown</span>
+                  <span class="font-mono text-[10px] text-[#C8E6C9]">+ Add Exam</span>
+                </div>
+                <div class="bg-[#1E1E1C] border border-[#30302C] rounded-xl p-3 text-center relative">
+                  <div class="w-2.5 h-2.5 rounded-full bg-[#141413] border border-[#30302C] absolute -left-1.5 top-1/2 -translate-y-1/2"></div>
+                  <div class="w-2.5 h-2.5 rounded-full bg-[#141413] border border-[#30302C] absolute -right-1.5 top-1/2 -translate-y-1/2"></div>
+                  <div class="text-xs font-bold">Add Exam Countdown</div>
+                  <div class="font-mono text-[9px] text-[#A3A096] mt-0.5">Track subject exams as study tickets</div>
+                </div>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold block mb-2.5">Pinned &amp; Favorites</span>
+                <div class="relative bg-[#1E1E1C] border border-[#30302C] rounded-2xl p-3 pt-4">
+                  <div class="washi-tape bg-[#FFCCBC] w-20 h-4 absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2"></div>
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-12 rounded-lg bg-[#F9F8F6] text-[#141413] p-1 flex flex-col justify-between shrink-0 border border-[#30302C]">
+                      <div class="h-1 w-6 bg-[#141413] rounded"></div>
+                      <div class="space-y-0.5"><div class="h-0.5 w-full bg-[#C8E6C9]"></div><div class="h-0.5 w-5 bg-[#E4E2DC]"></div></div>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-xs font-bold truncate">Welcome to VaultPDF</p>
+                      <p class="font-mono text-[9px] text-[#A3A096]">Start Here · 240 KB</p>
+                      <div class="flex gap-1 mt-1">
+                        <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-[#272724] border border-[#3A3A35] text-[#A3A096]">TRIAL</span>
+                        <span class="font-mono text-[8px] px-1.5 py-0.5 rounded bg-[#272724] border border-[#3A3A35] text-[#A3A096]">GUIDE</span>
+                      </div>
+                    </div>
+                    <span class="text-[#C99A4E] text-sm">★</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold block mb-1.5">Folders</span>
+                <div class="w-32 bg-[#1E1E1C] border border-[#30302C] rounded-xl p-2.5">
+                  <div class="w-7 h-7 rounded-full bg-[#243225] text-[#5F7A61] flex items-center justify-center text-xs mb-1.5">★</div>
+                  <p class="text-xs font-bold">Start Here</p>
+                  <p class="font-mono text-[9px] text-[#A3A096]">1 PDF</p>
+                </div>
+              </div>
+            </div>
+            <div class="relative pt-2">
+              <div class="w-10 h-10 rounded-full bg-[#ECE9E2] text-[#141413] font-bold text-xl flex items-center justify-center shadow-lg absolute -top-11 right-0">+</div>
+              <div class="bg-[#1E1E1C] border border-[#30302C] rounded-full px-3 py-1.5 flex items-center justify-between text-[10px]">
+                <span class="bg-[#2C2C28] text-[#ECE9E2] font-bold px-3 py-1 rounded-full">Library</span>
+                <span class="text-[#8E8B82] px-2">☆</span>
+                <span class="text-[#8E8B82] px-2">⚙</span>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        id: 'onboarding',
+        cat: 'onboarding',
+        tag: '02 · GEN Z ONBOARDING',
+        washi: '#FFF9C4',
+        title: '4-Step Gen Z Onboarding',
+        short: 'Onboarding',
+        caption: 'No boring forms. Stamp your Vault Pass 01, flick the tactile Age Dial ruler (17 — Peak grind era), pick your Vibe, and enter a 10-digit +91 Indian ticket stub—zero OTP required.',
+        controls: [
+          { label: '01 PASS', active: () => subState.onboardingStep === 1, fn: () => { subState.onboardingStep = 1; } },
+          { label: '02 AGE', active: () => subState.onboardingStep === 2, fn: () => { subState.onboardingStep = 2; } },
+          { label: '03 VIBE', active: () => subState.onboardingStep === 3, fn: () => { subState.onboardingStep = 3; } },
+          { label: '04 STUB', active: () => subState.onboardingStep === 4, fn: () => { subState.onboardingStep = 4; } }
+        ],
+        render: () => {
+          const s = subState.onboardingStep;
+          const pills = ['01 PASS', '02 AGE', '03 VIBE', '04 STUB'].map((lbl, i) => {
+            const n = i + 1;
+            const active = n === s;
+            const done = n < s;
+            return `<span class="font-mono text-[8px] px-1.5 py-0.5 rounded ${active ? 'bg-[#ECE9E2] text-[#141413] font-bold' : done ? 'text-[#5F7A61]' : 'text-[#77746B]'}">${done ? '✓ ' : ''}${lbl}</span>`;
+          }).join('');
+          let body = '';
+          if (s === 1) {
+            body = `
+              <div class="space-y-3">
+                <p class="font-mono text-[9px] text-[#C99A4E]">VAULT PASS 01</p>
+                <h4 class="text-lg font-extrabold leading-tight">Who owns this vault?</h4>
+                <div class="bg-[#1E1E1C] border border-[#30302C] rounded-2xl p-4 -rotate-1 space-y-2.5">
+                  <div class="flex justify-between font-mono text-[8px] text-[#A3A096]"><span>VAULTPDF MEMBER</span><span class="text-[#5F7A61]">LOCAL ONLY</span></div>
+                  <div class="py-2"><p class="font-mono text-[8px] text-[#A3A096]">ISSUED TO</p><p class="text-xl font-extrabold text-[#ECE9E2]">Dipankar</p></div>
+                  <div class="flex justify-between font-mono text-[8px] text-[#A3A096] border-t border-dashed border-[#30302C] pt-2"><span>NO. 001</span><span>VALID FOREVER</span></div>
+                </div>
+              </div>
+              <div class="bg-[#ECE9E2] text-[#141413] font-bold text-xs py-3 rounded-xl text-center">Stamp My Pass →</div>`;
+          } else if (s === 2) {
+            body = `
+              <div class="space-y-3">
+                <p class="font-mono text-[9px] text-[#C99A4E]">AGE DIAL 02</p>
+                <h4 class="text-lg font-extrabold">Slide to your age</h4>
+                <div class="bg-[#1E1E1C] border border-[#30302C] rounded-2xl p-5 text-center space-y-2">
+                  <div class="text-5xl font-extrabold">17</div>
+                  <span class="inline-block bg-[#FFF9C4] text-[#141413] font-bold text-[10px] px-3 py-1 rounded">Peak grind era</span>
+                </div>
+                <div class="bg-[#1E1E1C] border border-[#30302C] rounded-xl p-2.5 font-mono text-[9px] text-[#A3A096] flex justify-between items-center">
+                  <span>15</span><span>| | |</span><span class="text-[#ECE9E2] font-bold text-xs">17</span><span>| | |</span><span>20</span>
+                </div>
+              </div>
+              <div class="bg-[#ECE9E2] text-[#141413] font-bold text-xs py-3 rounded-xl text-center">Lock In Age (17) →</div>`;
+          } else if (s === 3) {
+            body = `
+              <div class="space-y-3">
+                <p class="font-mono text-[9px] text-[#C99A4E]">YOUR VIBE 03</p>
+                <h4 class="text-lg font-extrabold">What's your current era?</h4>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="bg-[#252E26] border border-[#5F7A61] rounded-xl p-3">
+                    <p class="text-xs font-extrabold">Studying</p>
+                    <span class="inline-block font-mono text-[8px] text-[#C8E6C9] mt-1.5">✓ SELECTED</span>
+                  </div>
+                  <div class="bg-[#1E1E1C] border border-[#30302C] rounded-xl p-3 opacity-75">
+                    <p class="text-xs font-extrabold">Working</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 font-mono text-[9px]">
+                  <span class="px-2 py-1 rounded bg-[#1E1E1C] border border-[#30302C]">Class 10</span>
+                  <span class="px-2 py-1 rounded bg-[#C8E6C9] text-[#141413] font-bold">Class 12</span>
+                  <span class="px-2 py-1 rounded bg-[#1E1E1C] border border-[#30302C]">College</span>
+                  <span class="px-2 py-1 rounded bg-[#1E1E1C] border border-[#30302C]">Exam Prep</span>
+                </div>
+              </div>
+              <div class="bg-[#ECE9E2] text-[#141413] font-bold text-xs py-3 rounded-xl text-center">Next Stop →</div>`;
+          } else {
+            body = `
+              <div class="space-y-3">
+                <p class="font-mono text-[9px] text-[#C99A4E]">TICKET STUB 04</p>
+                <h4 class="text-lg font-extrabold">Stamp your ticket stub</h4>
+                <p class="text-[11px] text-[#A3A096]">Saved locally only. No OTP, no SMS.</p>
+                <div class="bg-[#1E1E1C] border border-[#30302C] rounded-2xl p-3.5 relative space-y-2.5">
+                  <span class="absolute -top-2.5 right-3 bg-[#5F7A61] text-white font-mono text-[9px] font-bold px-2 py-0.5 rounded">✓ Ready</span>
+                  <div class="flex items-center justify-between"><span class="font-mono text-[10px] px-2 py-1 rounded bg-[#272724]">🇮🇳 +91</span><span class="font-mono text-[9px] text-[#A3A096]">10 / 10</span></div>
+                  <div class="grid grid-cols-5 gap-1.5 font-mono text-xs font-bold text-center">
+                    ${'9955443322'.split('').map((d) => `<span class="py-1.5 rounded bg-[#141413] border border-[#5F7A61]">${d}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+              <div class="bg-[#ECE9E2] text-[#141413] font-bold text-xs py-3 rounded-xl text-center">Unlock My Vault →</div>`;
+          }
+          return `<div class="h-full bg-[#141413] text-[#ECE9E2] p-4 flex flex-col justify-between select-none"><div class="flex items-center justify-between border-b border-[#272724] pb-2">${pills}</div>${body}</div>`;
+        }
+      },
+      {
+        id: 'viewer-modes',
+        cat: 'reader',
+        tag: '03 · PDF VIEWER & MODES',
+        washi: '#C8E6C9',
+        title: 'PDF Viewer: Normal, Sepia & Night',
+        short: 'PDF Viewer',
+        caption: 'Eye-friendly Warm Sepia, Crisp Normal, and Matte Night reading modes with the built-in Interactive Trial Sheet, Matcha pastel highlight, and cute bow sticker.',
+        controls: [
+          { label: 'Warm Sepia', active: () => subState.viewerMode === 'sepia', fn: () => { subState.viewerMode = 'sepia'; } },
+          { label: 'Normal', active: () => subState.viewerMode === 'normal', fn: () => { subState.viewerMode = 'normal'; } },
+          { label: 'Night', active: () => subState.viewerMode === 'night', fn: () => { subState.viewerMode = 'night'; } }
+        ],
+        render: () => {
+          const m = subState.viewerMode;
+          const bg = m === 'sepia' ? '#F8E5B8' : m === 'night' ? '#1E1E1C' : '#FFFFFF';
+          const text = m === 'night' ? '#ECE9E2' : '#141413';
+          return `
+          <div class="h-full flex flex-col justify-between p-2.5 select-none" style="background:${m === 'sepia' ? '#E8DFCD' : m === 'night' ? '#141413' : '#F1F0EC'}">
+            <div class="bg-[#1E1E1C] text-[#ECE9E2] rounded-xl px-2.5 py-2 flex items-center justify-between">
+              <div><p class="text-[11px] font-bold">Welcome to VaultPDF</p><p class="font-mono text-[8px] text-[#A3A096]">Page 1 of 3 · ${m.toUpperCase()}</p></div>
+              <span class="text-[#C99A4E] text-xs">★</span>
+            </div>
+            <div class="flex-1 my-2 rounded-xl p-3.5 border border-black/10 relative overflow-hidden" style="background:${bg};color:${text}">
+              <svg class="absolute top-3 right-3 w-10 h-7" viewBox="0 0 44 32">
+                <path d="M22 16C13 4 4 7 4 16C4 25 13 27 22 16ZM22 16C31 4 40 7 40 16C40 25 31 27 22 16Z" fill="#F8BBD0" stroke="#141413" stroke-width="2.2"/>
+                <circle cx="22" cy="16" r="4" fill="#F8BBD0" stroke="#141413" stroke-width="2.2"/>
+              </svg>
+              <p class="font-mono text-[7px] opacity-60">VAULTPDF / TRIAL WORKSPACE</p>
+              <h4 class="text-sm font-extrabold mt-0.5 pr-10">Interactive Trial Sheet</h4>
+              <p class="text-[9px] mt-1.5"><span class="bg-[#C8E6C9] text-[#141413] px-1 rounded">Tip: This line already has a pastel highlight!</span></p>
+              <div class="mt-3 space-y-2 text-[8.5px]">
+                <div class="p-2 rounded-lg border border-current/15"><strong>01</strong> Pinch-to-Zoom up to 3.5x</div>
+                <div class="p-2 rounded-lg border border-current/15"><strong>02</strong> 6 Pastel Highlighters &amp; Wavy Strokes</div>
+                <div class="p-2 rounded-lg border border-current/15"><strong>03</strong> Stickers, Washi Tape &amp; Bookmarks</div>
+              </div>
+            </div>
+            <div class="bg-[#1B1B19] text-[#ECE9E2] rounded-2xl p-2 border border-[#30302C] grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+              <span class="${m==='normal'?'bg-[#ECE9E2] text-[#141413]':'bg-[#272724]'} py-1.5 rounded-lg text-center">☀ Normal</span>
+              <span class="${m==='night'?'bg-[#ECE9E2] text-[#141413]':'bg-[#272724]'} py-1.5 rounded-lg text-center">☾ Night</span>
+              <span class="${m==='sepia'?'bg-[#ECE9E2] text-[#141413]':'bg-[#272724]'} py-1.5 rounded-lg text-center">📖 Sepia</span>
+            </div>
+          </div>`;
+        }
+      },
+      {
+        id: 'highlighter-bar',
+        cat: 'reader',
+        tag: '04 · PASTEL HIGHLIGHTER BAR',
+        washi: '#F8BBD0',
+        title: 'Pastel Highlighter & Sticker Bar',
+        short: 'Highlighter Bar',
+        caption: '6 matte pastel inks (Matcha, Peach, Buttercream, Lavender, Blush, Sky) paired with Freehand, Straight Line, Wavy, and Box stroke tools plus a cute sticker tray.',
+        controls: [],
+        render: () => `
+          <div class="h-full bg-[#E8DFCD] flex flex-col justify-between p-2.5 select-none">
+            <div class="bg-[#EFE6D2] text-[#2D261E] rounded-xl px-2.5 py-2 flex items-center justify-between border border-black/10">
+              <p class="text-[11px] font-bold">Highlighter Active</p>
+              <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-[#C8E6C9]">MATCHA</span>
+            </div>
+            <div class="flex-1 my-2 bg-[#F8E5B8] text-[#141413] rounded-xl p-3.5 border border-black/10 space-y-2.5">
+              <p class="font-mono text-[7px] opacity-60">PAGE 02 / 03 · SAMPLE STUDY NOTES</p>
+              <h4 class="text-sm font-extrabold">Photosynthesis &amp; Mitochondria</h4>
+              <p class="text-[9.5px] leading-relaxed">
+                <span class="bg-[#C8E6C9] px-1 rounded">Photosynthesis converts light energy into glucose</span> inside chloroplasts using chlorophyll.
+              </p>
+              <p class="text-[9.5px] leading-relaxed">
+                <span class="bg-[#E1BEE7] px-1 rounded">Mitochondria generate ATP</span>—the energy currency of the cell.
+              </p>
+            </div>
+            <div class="bg-[#1B1B19] text-[#ECE9E2] rounded-2xl p-2.5 border border-[#30302C] space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-[#C8E6C9] text-[#141413] text-[10px] font-bold flex items-center justify-center ring-2 ring-white">✓</span>
+                  <span class="w-5 h-5 rounded-full bg-[#FFCCBC]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#FFF9C4]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#E1BEE7]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#F8BBD0]"></span>
+                  <span class="w-5 h-5 rounded-full bg-[#CDE7F5]"></span>
+                </div>
+                <span class="text-xs opacity-75">✕</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 font-mono text-[9px] font-semibold">
+                <span class="bg-[#C8E6C9] text-[#141413] py-1.5 rounded-lg text-center">✎ Free</span>
+                <span class="bg-[#272724] py-1.5 rounded-lg text-center">— Line</span>
+                <span class="bg-[#272724] py-1.5 rounded-lg text-center">≈ Wavy</span>
+                <span class="bg-[#272724] py-1.5 rounded-lg text-center">▢ Box</span>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        id: 'flashcards',
+        cat: 'study',
+        tag: '05 · OFFLINE STUDY DECK',
+        washi: '#C8E6C9',
+        title: 'Offline Study Deck & 3D Flashcards',
+        short: '3D Flashcards',
+        caption: 'Full-focus dark study mode with auto-extracted 5-point Quick Digest and swipeable 3D-flip flashcards. Use the button below to flip the card inside the phone.',
+        controls: [
+          { label: 'Flip Card ↻', active: () => subState.flashcardFlipped, fn: () => { subState.flashcardFlipped = !subState.flashcardFlipped; } }
+        ],
+        render: () => `
+          <div class="h-full bg-[#141413] text-[#ECE9E2] p-4 flex flex-col justify-between select-none">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-[#A3A096]">✕</span>
+              <div class="text-center">
+                <p class="font-mono text-[10px] text-[#C8E6C9] font-bold">2 / 5</p>
+                <p class="text-[11px] font-bold">Offline Quiz Deck</p>
+              </div>
+              <span class="font-mono text-sm">+</span>
+            </div>
+            <div class="my-4 rounded-2xl p-5 min-h-[260px] flex flex-col justify-between border ${subState.flashcardFlipped ? 'bg-[#FFF9C4] text-[#141413] border-[#141413]' : 'bg-[#1E1E1C] text-[#ECE9E2] border-[#30302C] -rotate-1'}">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[9px] px-2 py-0.5 rounded ${subState.flashcardFlipped ? 'bg-[#141413]/10' : 'bg-[#272724] text-[#A3A096]'}">${subState.flashcardFlipped ? 'ANSWER' : 'AUTO QUESTION'}</span>
+                <span class="font-mono text-[9px] px-2 py-0.5 rounded bg-[#5F7A61]/25 text-[#5F7A61] font-bold">GOT IT</span>
+              </div>
+              <p class="text-lg font-extrabold leading-snug text-center">
+                ${subState.flashcardFlipped ? 'Mitochondria break down glucose in oxygen to release usable ATP cellular energy.' : 'Explain the role of Mitochondria.'}
+              </p>
+              <p class="font-mono text-[9px] text-center opacity-70">100% Offline Active Recall</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+              <div class="bg-[#2C2020] text-[#FFCCBC] border border-[#B85D53]/40 py-2.5 rounded-xl text-center">↺ Revise Again</div>
+              <div class="bg-[#1F2C20] text-[#C8E6C9] border border-[#5F7A61]/50 py-2.5 rounded-xl text-center">✓ Got It</div>
+            </div>
+          </div>`
+      },
+      {
+        id: 'scratchpad',
+        cat: 'study',
+        tag: '06 · QUICK NOTES SCRATCHPAD',
+        washi: '#FFCCBC',
+        title: 'Lined Quick Notes Scratchpad',
+        short: 'Scratchpad',
+        caption: 'Pull open the side-edge lined dark-paper Scratchpad to jot formulas, doubts, and page summaries saved privately per PDF without ever leaving your document.',
+        controls: [],
+        render: () => `
+          <div class="h-full bg-[#141413] flex select-none">
+            <div class="w-10 bg-[#E8DFCD]/20 border-r border-[#30302C]"></div>
+            <div class="flex-1 phone-lined-dark text-[#ECE9E2] p-4 relative flex flex-col">
+              <div class="absolute left-7 top-0 bottom-0 w-px bg-[#B85D53]/40"></div>
+              <div class="flex items-center justify-between pl-5 mb-3">
+                <div>
+                  <p class="text-sm font-extrabold">Quick Notes</p>
+                  <p class="font-mono text-[8.5px] text-[#A3A096]">Saved privately to this PDF</p>
+                </div>
+                <span class="text-xs text-[#A3A096]">✕</span>
+              </div>
+              <div class="pl-5 text-xs text-[#D2CFC7] space-y-3">
+                <p class="text-[#8E8B82] italic">Jot formulas, doubts, or key summaries...</p>
+                <p class="font-mono text-[11px] text-[#C8E6C9]">• V = I × R (Ohm's Law)</p>
+                <p class="font-mono text-[11px] text-[#FFF9C4]">• ATP = Energy currency</p>
+                <p class="font-mono text-[11px] text-[#E1BEE7]">• Revise p.3 Q1 &amp; Q2!</p>
+              </div>
+            </div>
+          </div>`
+      },
+      {
+        id: 'gemini-bridge',
+        cat: 'study',
+        tag: '07 · GEMINI ANSWER-CODE BRIDGE',
+        washi: '#E1BEE7',
+        title: 'Gemini Answer-Code Bridge',
+        short: 'Gemini Bridge',
+        caption: 'Zero API keys. Copy the prompt to free Gemini, paste the JSON code back once, and unlock structured offline Q1 & Q2 answer cards right on your question paper.',
+        controls: [
+          { label: 'Bridge Modal', active: () => subState.geminiTab === 'bridge', fn: () => { subState.geminiTab = 'bridge'; } },
+          { label: 'Unlocked Q&As', active: () => subState.geminiTab === 'answers', fn: () => { subState.geminiTab = 'answers'; } }
+        ],
+        render: () => subState.geminiTab === 'bridge' ? `
+          <div class="h-full bg-[#141413] text-[#ECE9E2] p-4 flex flex-col justify-center select-none">
+            <div class="bg-[#1E1E1C] border border-[#30302C] rounded-2xl p-4 space-y-3.5">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-[#E1BEE7] text-[#141413] flex items-center justify-center text-xs font-bold">✦</span>
+                <div><p class="text-xs font-extrabold">Solve via Gemini</p><p class="font-mono text-[8px] text-[#A3A096]">Answer-Code Bridge · Zero API keys</p></div>
+              </div>
+              <div class="bg-[#272724] border border-[#3A3A35] rounded-xl py-2.5 text-center text-[11px] font-bold">1. Copy Prompt + Questions ❐</div>
+              <div class="bg-[#141413] border border-[#30302C] rounded-xl p-2.5 font-mono text-[9px] text-[#A3A096] h-20">2. Paste \`\`\`json { "answers": [...] }\`\`\`</div>
+              <div class="bg-[#5F7A61] text-white text-center py-2.5 rounded-xl text-[10px] font-bold">Save Answers Offline ✓</div>
+            </div>
+          </div>` : `
+          <div class="h-full bg-[#141413] text-[#ECE9E2] p-4 flex flex-col justify-between select-none">
+            <div class="space-y-2.5">
+              <p class="text-xs font-extrabold">Sample Mini Question Paper</p>
+              <p class="font-mono text-[9px] text-[#C8E6C9]">2 offline answers ready</p>
+              <div class="bg-[#1E1E1C] border border-[#30302C] rounded-2xl p-3.5 space-y-2">
+                <div class="flex justify-between"><span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#E1BEE7] text-[#141413]">Q1</span><span class="font-mono text-[8.5px] text-[#FFF9C4]">2 Marks</span></div>
+                <p class="text-[11px] font-bold">Define photosynthesis &amp; name pigment + organelle.</p>
+                <p class="text-[10px] text-[#D2CFC7]">• Pigment: <strong>Chlorophyll</strong><br/>• Organelle: <strong>Chloroplast</strong></p>
+              </div>
+            </div>
+            <div class="font-mono text-[9px] text-center text-[#A3A096]">100% stored offline in Room DB</div>
+          </div>`
+      },
+      {
+        id: 'spotlight-tour',
+        cat: 'avatars',
+        tag: '08 · 4-AVATAR SPOTLIGHT TOUR',
+        washi: '#F8BBD0',
+        title: '4-Avatar Spotlight Tour',
+        short: 'Avatar Tour',
+        caption: 'First-time users get a playful guided tour led by Foldy, Pip, Nerdie, and Zippy—complete with spotlight cutouts, notched speech cards, and one-tap Skip.',
+        controls: [
+          { label: 'Foldy', active: () => subState.tourAvatar === 'foldy', fn: () => { subState.tourAvatar = 'foldy'; } },
+          { label: 'Pip', active: () => subState.tourAvatar === 'pip', fn: () => { subState.tourAvatar = 'pip'; } },
+          { label: 'Nerdie', active: () => subState.tourAvatar === 'nerdie', fn: () => { subState.tourAvatar = 'nerdie'; } },
+          { label: 'Zippy', active: () => subState.tourAvatar === 'zippy', fn: () => { subState.tourAvatar = 'zippy'; } }
+        ],
+        render: () => {
+          const data = {
+            foldy: { badge: 'Foldy · Folder Buddy', step: '1 of 4', title: 'Create, Import or Scan', msg: 'Tap + to make a subject folder, import PDFs, or scan notebook pages.', color: '#5F7A61' },
+            pip: { badge: 'Pip · Highlighter Blob', step: '2 of 4', title: 'Pastel Highlighters & Stickers', msg: 'Highlight lines in pastel colors or stamp aesthetic bow stickers.', color: '#F8BBD0' },
+            nerdie: { badge: 'Nerdie · Book Owl', step: '3 of 4', title: 'Offline Study Deck', msg: 'Generate an offline 5-point summary or flip through 3D flashcards.', color: '#5C7285' },
+            zippy: { badge: 'Zippy · Sparkle Ticket', step: '4 of 4', title: 'Answer-Code Bridge', msg: 'Copy the prompt to Gemini, paste the JSON back, and unlock offline answers!', color: '#E1BEE7' }
+          }[subState.tourAvatar];
+          return `
+          <div class="h-full bg-[#0E0E0D] text-[#ECE9E2] p-4 flex flex-col justify-between select-none">
+            <div class="flex justify-end"><span class="font-mono text-[10px] px-3 py-1 rounded-full bg-[#1E1E1C] border border-[#30302C]">Skip Tour ✕</span></div>
+            <div class="bg-[#1E1E1C] border border-[#3A3A35] rounded-2xl p-4 pt-6 relative space-y-2.5 shadow-xl">
+              <div class="w-12 h-12 rounded-xl border-2 border-[#141413] absolute -top-6 left-4 flex items-center justify-center font-extrabold text-sm text-[#141413]" style="background:${data.color}">${subState.tourAvatar[0].toUpperCase()}</div>
+              <div class="flex items-center justify-between"><span class="font-mono text-[9px] px-2 py-0.5 rounded bg-[#2A2A26]">${data.badge}</span><span class="font-mono text-[9px] text-[#A3A096]">${data.step}</span></div>
+              <h4 class="text-sm font-extrabold">${data.title}</h4>
+              <p class="text-[11px] text-[#B8B5AC] leading-relaxed">${data.msg}</p>
+            </div>
+            <div class="flex justify-end"><div class="w-11 h-11 rounded-full bg-[#ECE9E2] text-[#141413] font-bold text-xl flex items-center justify-center">+</div></div>
+          </div>`;
+        }
+      }
+    ];
+
+    let activeFilter = 'all';
+    let activeIndex = 0;
+    let autoPlayTimer = null;
+
+    function getFilteredScreens() {
+      return activeFilter === 'all' ? SCREENS : SCREENS.filter((s) => s.cat === activeFilter);
+    }
+
+    function renderActiveScreen() {
+      const list = getFilteredScreens();
+      if (activeIndex >= list.length) activeIndex = 0;
+      const scr = list[activeIndex];
+
+      document.getElementById('phoneScreenMount').innerHTML = `<div class="h-full w-full screen-animate">${scr.render()}</div>`;
+      document.getElementById('inspTag').textContent = scr.tag;
+      document.getElementById('inspTag').style.backgroundColor = scr.washi;
+      document.getElementById('stageWashi').style.backgroundColor = scr.washi;
+      document.getElementById('inspIndex').textContent = `SCREEN 0${activeIndex + 1} / 0${list.length}`;
+      document.getElementById('inspTitle').textContent = scr.title;
+      document.getElementById('inspCaption').textContent = scr.caption;
+
+      const ctrlWrap = document.getElementById('inspControlsWrap');
+      const ctrlBox = document.getElementById('inspControls');
+      if (scr.controls && scr.controls.length > 0) {
+        ctrlWrap.classList.remove('hidden');
+        ctrlBox.innerHTML = '';
+        scr.controls.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = c.label;
+          btn.className = `tactile font-mono text-xs font-semibold px-3 py-1.5 rounded-lg border ${
+            c.active() ? 'bg-[var(--ink)] text-[var(--bg)] border-[var(--ink)]' : 'bg-card-alt text-ink border-[var(--border)]'
+          }`;
+          btn.onclick = () => { c.fn(); renderActiveScreen(); };
+          ctrlBox.appendChild(btn);
+        });
+      } else {
+        ctrlWrap.classList.add('hidden');
+      }
+
+      const lb = document.getElementById('lightboxModal');
+      if (!lb.classList.contains('hidden')) {
+        document.getElementById('lbTag').textContent = `${scr.tag} · 0${activeIndex + 1} / 0${list.length}`;
+        document.getElementById('lbTitle').textContent = scr.title;
+        document.getElementById('lightboxScreenMount').innerHTML = scr.render();
+      }
+
+      renderThumbGrid();
+    }
+
+    function renderThumbGrid() {
+      const list = getFilteredScreens();
+      const grid = document.getElementById('thumbGrid');
+      grid.innerHTML = '';
+      list.forEach((scr, idx) => {
+        const isSelected = idx === activeIndex;
+        const rot = idx % 2 === 0 ? '-1deg' : '1deg';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.transform = isSelected ? 'rotate(0deg) translateY(-2px)' : `rotate(${rot})`;
+        btn.className = `tactile relative text-left rounded-xl p-3 pt-4 transition-all ${
+          isSelected ? 'bg-card border-2 border-[var(--ink)] shadow-[3px_3px_0px_var(--shadow-ink)]' : 'bg-card-alt border-hairline hover:bg-card'
+        }`;
+        btn.innerHTML = `
+          <div class="washi-tape w-10 h-3 absolute -top-1.5 left-3" style="background:${scr.washi}"></div>
+          <span class="font-mono text-[9px] text-ink-muted block">0${idx + 1}</span>
+          <span class="font-bold text-xs text-ink block truncate mt-0.5">${scr.short}</span>
+        `;
+        btn.onclick = () => { activeIndex = idx; renderActiveScreen(); };
+        grid.appendChild(btn);
+      });
+    }
+
+    function stepScreen(delta) {
+      const list = getFilteredScreens();
+      activeIndex = (activeIndex + delta + list.length) % list.length;
+      renderActiveScreen();
+    }
+
+    function toggleAutoPlay() {
+      const btn = document.getElementById('autoPlayBtn');
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+        btn.textContent = '▶ Auto-Play';
+      } else {
+        autoPlayTimer = setInterval(() => stepScreen(1), 3200);
+        btn.textContent = '❚❚ Pause';
+      }
+    }
+
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.cat;
+        activeIndex = 0;
+        document.querySelectorAll('.filter-pill').forEach((b) => {
+          b.classList.remove('bg-[var(--ink)]', 'text-[var(--bg)]', 'border-[var(--ink)]');
+          b.classList.add('bg-card', 'border-hairline', 'text-ink-muted');
+        });
+        btn.classList.remove('bg-card', 'border-hairline', 'text-ink-muted');
+        btn.classList.add('bg-[var(--ink)]', 'text-[var(--bg)]', 'border-[var(--ink)]');
+        renderActiveScreen();
+      });
+    });
+
+    const phoneStage = document.getElementById('phoneStage');
+    const phoneTiltWrap = document.getElementById('phoneTiltWrap');
+    phoneStage.addEventListener('mousemove', (e) => {
+      const rect = phoneStage.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      phoneTiltWrap.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 14}deg)`;
+    });
+    phoneStage.addEventListener('mouseleave', () => {
+      phoneTiltWrap.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+
+    function openLightbox() {
+      document.getElementById('lightboxModal').classList.remove('hidden');
+      renderActiveScreen();
+    }
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    /* Global Keyboard Shortcuts: Lightbox + Theme 'T' */
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea';
+      const lb = document.getElementById('lightboxModal');
+      const lbOpen = !lb.classList.contains('hidden');
+
+      if (lbOpen) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') stepScreen(1);
+        if (e.key === 'ArrowLeft') stepScreen(-1);
+        return;
+      }
+
+      if (!isTyping && (e.key === 't' || e.key === 'T')) {
+        toggleTheme();
+      }
+    });
+
+    /* ------------------------------------------------------------
+       4. WIDGET 1: REAL HTML5 CANVAS HIGHLIGHTER & STICKERS
+       ------------------------------------------------------------ */
+    const hlCanvas = document.getElementById('hlCanvas');
+    const hlWrap = document.getElementById('hlCanvasWrap');
+    const hlCtx = hlCanvas.getContext('2d');
+    let activeHlColor = 'rgba(200, 230, 201, 0.55)';
+    let isDrawing = false;
+    let strokes = []; // { color, points: [{x,y}] }
+    let currentStroke = null;
+
+    function resizeHlCanvas() {
+      const rect = hlWrap.getBoundingClientRect();
+      hlCanvas.width = rect.width;
+      hlCanvas.height = rect.height;
+      redrawHlCanvas();
+    }
+
+    function redrawHlCanvas() {
+      hlCtx.clearRect(0, 0, hlCanvas.width, hlCanvas.height);
+      hlCtx.lineCap = 'round';
+      hlCtx.lineJoin = 'round';
+      hlCtx.lineWidth = 18;
+      strokes.forEach((s) => {
+        if (s.points.length < 2) return;
+        hlCtx.strokeStyle = s.color;
+        hlCtx.beginPath();
+        hlCtx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) {
+          hlCtx.lineTo(s.points[i].x, s.points[i].y);
+        }
+        hlCtx.stroke();
+      });
+    }
+
+    function getCanvasPos(e) {
+      const rect = hlCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      isDrawing = true;
+      const pos = getCanvasPos(e);
+      currentStroke = { color: activeHlColor, points: [pos] };
+      strokes.push(currentStroke);
+    }
+    function moveDraw(e) {
+      if (!isDrawing || !currentStroke) return;
+      if (e.cancelable) e.preventDefault();
+      currentStroke.points.push(getCanvasPos(e));
+      redrawHlCanvas();
+    }
+    function endDraw() {
+      isDrawing = false;
+      currentStroke = null;
+    }
+
+    hlCanvas.addEventListener('mousedown', startDraw);
+    hlCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    hlCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    hlCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+    window.addEventListener('resize', resizeHlCanvas);
+
+    document.querySelectorAll('.hl-swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeHlColor = btn.dataset.hl;
+        document.querySelectorAll('.hl-swatch').forEach((b) => {
+          b.classList.remove('border-2', 'border-[var(--ink)]');
+          b.classList.add('border', 'border-[var(--border)]');
+        });
+        btn.classList.remove('border', 'border-[var(--border)]');
+        btn.classList.add('border-2', 'border-[var(--ink)]');
+      });
+    });
+
+    function undoHighlightStroke() {
+      strokes.pop();
+      redrawHlCanvas();
+    }
+    function clearHighlightSheet() {
+      strokes = [];
+      redrawHlCanvas();
+      document.getElementById('stickerLayer').innerHTML = '';
+    }
+
+    const stickersSvg = {
+      bow: `<svg width="38" height="28" viewBox="0 0 38 28"><path d="M19 14C12 4 4 6 4 14C4 22 12 24 19 14ZM19 14C26 4 34 6 34 14C34 22 26 24 19 14Z" fill="#F8BBD0" stroke="#141413" stroke-width="2"/><circle cx="19" cy="14" r="3.5" fill="#141413"/></svg>`,
+      sparkle: `<svg width="30" height="30" viewBox="0 0 32 32"><path d="M16 2L19.5 12.5L30 16L19.5 19.5L16 30L12.5 19.5L2 16L12.5 12.5Z" fill="#FFF9C4" stroke="#141413" stroke-width="2"/></svg>`,
+      star: `<svg width="30" height="30" viewBox="0 0 32 32"><polygon points="16,2 20,11 30,12 22.5,19 24.5,29 16,24 7.5,29 9.5,19 2,12 12,11" fill="#FFCCBC" stroke="#141413" stroke-width="2"/></svg>`
+    };
+
+    function stampSticker(type) {
+      const layer = document.getElementById('stickerLayer');
+      const el = document.createElement('div');
+      el.style.position = 'absolute';
+      el.style.left = (12 + Math.random() * 68) + '%';
+      el.style.top = (22 + Math.random() * 54) + '%';
+      el.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 24) + 'deg');
+      el.className = 'stamp-pop';
+      el.innerHTML = stickersSvg[type];
+      layer.appendChild(el);
+    }
+
+    /* ------------------------------------------------------------
+       5. WIDGET 2: 3D-FLIP FLASHCARD DECK (4 CARDS + MASTERED)
+       ------------------------------------------------------------ */
+    const pgCards = [
+      { subj: 'BIOLOGY · PHOTOSYNTHESIS', f: 'What is Photosynthesis?', b: 'The biochemical process by which plants convert light energy into glucose using chlorophyll inside chloroplasts.' },
+      { subj: 'BIOLOGY · CELLULAR ENERGY', f: 'Explain the role of Mitochondria.', b: 'Known as the powerhouse of the cell, mitochondria break down glucose in oxygen to release usable ATP energy.' },
+      { subj: 'PHYSICS · ELECTRICITY', f: "State Ohm's Law & its SI unit of resistance.", b: 'V = I × R at constant temperature. Electrical resistance is measured in Ohms (Ω).' },
+      { subj: 'VAULTPDF · ARCHITECTURE', f: 'Does VaultPDF require an account or internet?', b: 'No! 100% offline using local Room Database, native PdfRenderer, and zero cloud tracking.' }
+    ];
+    let pgIdx = 0;
+    let pgFlipped = false;
+    const masteredSet = new Set();
+
+    function flipPgCard() {
+      pgFlipped = !pgFlipped;
+      document.getElementById('pgFlashcard').classList.toggle('rotate-y-180', pgFlipped);
+    }
+
+    function markPgCard(isMastered) {
+      if (isMastered) masteredSet.add(pgIdx);
+      else masteredSet.delete(pgIdx);
+      document.getElementById('pgMasteredBadge').textContent = `Mastered: ${masteredSet.size}/${pgCards.length}`;
+
+      pgIdx = (pgIdx + 1) % pgCards.length;
+      pgFlipped = false;
+      document.getElementById('pgFlashcard').classList.remove('rotate-y-180');
+      document.getElementById('pgCardCount').textContent = `${pgIdx + 1} / ${pgCards.length}`;
+      document.getElementById('pgCardSubj').textContent = pgCards[pgIdx].subj;
+      document.getElementById('pgCardFront').textContent = pgCards[pgIdx].f;
+      document.getElementById('pgCardBack').textContent = pgCards[pgIdx].b;
+    }
+
+    /* ------------------------------------------------------------
+       6. WIDGET 3: PERFORATED PAPER TEAR
+       ------------------------------------------------------------ */
+    function triggerPaperTear() {
+      document.getElementById('tearLineBar').classList.add('zipping');
+      setTimeout(() => document.getElementById('tearCardWrap').classList.add('torn'), 240);
+      setTimeout(() => {
+        const u = document.getElementById('tearUndoPill');
+        u.classList.remove('hidden');
+        u.classList.add('flex');
+      }, 540);
+    }
+    function restorePaperTear() {
+      const u = document.getElementById('tearUndoPill');
+      u.classList.add('hidden');
+      u.classList.remove('flex');
+      document.getElementById('tearCardWrap').classList.remove('torn');
+      document.getElementById('tearLineBar').classList.remove('zipping');
+    }
+
+    /* ------------------------------------------------------------
+       7. WIDGET 4: ANSWER-CODE BRIDGE SIMULATOR
+       ------------------------------------------------------------ */
+    const SAMPLE_PROMPT = `Solve this question paper and return ONLY valid JSON: { "paperTitle": "...", "answers": [{ "q": "Q1", "marks": 2, "ans": "..." }] }`;
+    const SAMPLE_JSON = `{
+  "paperTitle": "Sample Mini Question Paper",
+  "answers": [
+    { "q": "Q1", "marks": 2, "ans": "Photosynthesis uses Chlorophyll inside Chloroplasts." },
+    { "q": "Q2", "marks": 3, "ans": "Mitochondria generate ATP during aerobic respiration." }
+  ]
+}`;
+
+    function copyGeminiPrompt() {
+      const ta = document.createElement('textarea');
+      ta.value = SAMPLE_PROMPT;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+
+      const btn = document.getElementById('copyPromptBtn');
+      btn.textContent = '1. Prompt Copied ✓';
+      setTimeout(() => { btn.textContent = '1. Copy Prompt ❐'; }, 2200);
+      window.showToast('Gemini Answer-Code prompt copied to clipboard!');
+    }
+
+    function populateSampleJson() {
+      document.getElementById('bridgeJsonInput').value = SAMPLE_JSON;
+    }
+
+    function unlockBridgeAnswers() {
+      const raw = document.getElementById('bridgeJsonInput').value.trim();
+      if (!raw) {
+        populateSampleJson();
+      }
+      document.getElementById('bridgeUnlockedArea').classList.remove('hidden');
+      showBridgeAnswer('q1');
+    }
+
+    function showBridgeAnswer(key) {
+      const card = document.getElementById('bridgeAnswerCard');
+      if (key === 'q1') {
+        card.innerHTML = `<p class="font-bold">Q1 (2 Marks) · Define photosynthesis &amp; name pigment + organelle.</p><p class="text-ink-muted mt-1">Converts light energy into glucose via <strong class="text-ink">Chlorophyll</strong> inside <strong class="text-ink">Chloroplasts</strong>.</p>`;
+      } else {
+        card.innerHTML = `<p class="font-bold">Q2 (3 Marks) · Why are mitochondria called the powerhouse?</p><p class="text-ink-muted mt-1">They break down glucose in oxygen to generate <strong class="text-ink">ATP</strong>—the cell's energy currency.</p>`;
+      }
+    }
+
+    function resetBridgeSim() {
+      document.getElementById('bridgeJsonInput').value = '';
+      document.getElementById('bridgeUnlockedArea').classList.add('hidden');
+    }
+
+    /* ------------------------------------------------------------
+       8. TOUR SQUAD AVATAR BOUNCE + CYCLING STUDY TIPS
+       ------------------------------------------------------------ */
+    const squadTips = {
+      foldy: [
+        '"Tap + to make subject folders or scan notebook pages!"',
+        '"Pin your favorite chapters with pastel washi tape!"',
+        '"Deleted a PDF by mistake? Recover it from 7-Day Trash!"'
+      ],
+      pip: [
+        '"Highlight key formulas in Matcha, Peach, or Lavender!"',
+        '"Switch to Wavy underline or Box mode for neat notes!"',
+        '"Stamp cute bow & sparkle stickers anywhere on the page!"'
+      ],
+      nerdie: [
+        '"Generate a 5-point Quick Digest 100% offline!"',
+        '"Swipe right on flashcards you master, left to revise!"',
+        '"Use Volume Up/Down keys to turn PDF pages hands-free!"'
+      ],
+      zippy: [
+        '"Paste Gemini JSON once to unlock offline Q&A chips!"',
+        '"Add Exam Countdowns so your next test is always 1 tap away!"',
+        '"Zero API keys, zero accounts—everything stays on your phone!"'
+      ]
+    };
+    const squadIdx = { foldy: 0, pip: 0, nerdie: 0, zippy: 0 };
+
+    function bounceSquad(btn, key) {
+      const bob = btn.querySelector('.avatar-bob');
+      bob.classList.remove('avatar-hop');
+      void bob.offsetWidth;
+      bob.classList.add('avatar-hop');
+
+      squadIdx[key] = (squadIdx[key] + 1) % squadTips[key].length;
+      btn.querySelector('.squad-tip').textContent = squadTips[key][squadIdx[key]];
+    }
+
+    /* ------------------------------------------------------------
+       INITIALIZE ON LOAD
+       ------------------------------------------------------------ */
+    window.addEventListener('load', () => {
+      renderActiveScreen();
+      resizeHlCanvas();
+    });
+  </script>
+</body>
+</html>
